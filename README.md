@@ -1,46 +1,83 @@
-# Getting Started with Create React App
+# Auth Web
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Auth Web is a React and TypeScript management interface for an Apized authentication service. It connects to a separately deployed auth server; it does not provide the authentication backend or a database itself.
 
-## Available Scripts
+## What it does
 
-In the project directory, you can run:
+- Browse and manage users, roles, permissions, and OAuth provider configuration.
+- View audit information and create expiring user tokens where permitted.
+- Sign in with email and password, configured social providers, or a supported passkey.
+- Manage passkeys and API keys on the signed-in user's own page. An API key's secret is shown only when the key is created.
 
-### `npm start`
+Available actions depend on the auth server's configuration and the signed-in user's permissions. Some UI controls, including password reset and registration, are not implemented.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## Getting started
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+### Prerequisites
 
-### `npm test`
+- Node.js and npm compatible with the project's Create React App 5 toolchain.
+- A reachable auth server and an account with the appropriate permissions. Configure the server to accept browser requests and credentials from the frontend origin, including any required CORS and cookie settings.
+- For passkeys, a compatible browser and a suitable secure context, with WebAuthn configured on the auth server.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Install and run
 
-### `npm run build`
+```sh
+npm ci
+npm start
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+The development server normally opens at [http://localhost:3000](http://localhost:3000). Before signing in, check the auth server URL in `public/env-config.js` as described below. The application uses hash-based routes, such as `/#/users` and `/#/roles`.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Configuration
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+`public/index.html` loads `env-config.js` before the application. This file defines the browser-visible runtime configuration:
 
-### `npm run eject`
+```js
+window._env_ = {
+  AUTH_SERVER_URL: 'https://your-auth-server.example.com'
+};
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+The checked-in development configuration points to `https://auth-server.mooglest.com`. For local development, change `public/env-config.js` to point to the intended server; avoid committing environment-specific changes. If `AUTH_SERVER_URL` is empty, the application falls back to `https://auth-server.local.mooglest.com`. The `window._env_` object itself must be defined.
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+For the Docker image, `public/env.sh` generates `env-config.js` from the container environment at startup. Set `AUTH_SERVER_URL` on the container. **The script writes all container environment variables into a publicly served JavaScript file**; do not supply secrets or other sensitive values as container environment variables with the current startup script. Runtime configuration is public, not a secret store.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+Requests to the auth server include credentials. The frontend's visibility checks are not an authorization boundary: the auth server must enforce permissions and API key ownership on every relevant request.
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+## Commands
 
-## Learn More
+| Command | Purpose |
+| --- | --- |
+| `npm start` | Start the development server. |
+| `npm test` | Run the Jest test runner in its normal interactive mode. |
+| `CI=true npm test -- --watch=false --runInBand` | Run the test suite once, suitable for CI or a local check. |
+| `npm run build` | Create an optimized static production build in `build/`. |
+| `npm run patch`, `npm run minor`, `npm run major` | Run the corresponding release command; these modify version control state and publish a release. |
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Docker and deployment
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Build and run the image locally:
+
+```sh
+docker build -t auth-web .
+docker run --rm -p 8080:80 \
+  -e AUTH_SERVER_URL=https://your-auth-server.example.com \
+  auth-web
+```
+
+Open [http://localhost:8080](http://localhost:8080). The image builds the static application with Node.js and serves it with nginx. The nginx configuration falls back to `index.html` for paths that do not match a static file; this also supports the `/auth/login/:slug` social-login callback path.
+
+The GitHub Actions workflow builds and publishes multi-platform images to `ghcr.io/apized/auth-web` for configured branch and tag events. Release scripts use the `release` CLI and may require GitHub authentication. A release can create and push a version commit and tag before GitHub release publication completes; check both Git and GitHub release state before retrying a failed release.
+
+## Project layout
+
+- `src/pages/` — user, role, and OAuth management screens.
+- `src/components/` and `src/atoms/` — reusable UI and feature components.
+- `src/api/` — auth server clients, models, hooks, and WebAuthn helpers.
+- `src/context/` — signed-in user and permission context.
+- `public/` — HTML entry point, runtime configuration, and static assets.
+- `.github/workflows/` — container build and publishing workflow.
+
+## Contributing
+
+Keep changes focused, add tests for behavior changes, and run the test suite and production build before submitting changes. Do not commit credentials or environment-specific server configuration. Coordinate auth server API or permission changes with the backend, since this repository contains only the frontend.
