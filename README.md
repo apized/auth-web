@@ -7,7 +7,7 @@ Auth Web is a React and TypeScript management interface for an Apized authentica
 - Browse and manage users, roles, permissions, and OAuth provider configuration.
 - View audit information and create expiring user tokens where permitted.
 - Sign in with email and password, configured social providers, or a supported passkey.
-- Manage passkeys and API keys on the signed-in user's own page. An API key's secret is shown only when the key is created.
+- Manage passkeys and API keys on the signed-in user's own page. Administrators can view, create, and revoke API keys for other users. An API key's secret is shown only when the key is created.
 
 Available actions depend on the auth server's configuration and the signed-in user's permissions. Some UI controls, including password reset and registration, are not implemented.
 

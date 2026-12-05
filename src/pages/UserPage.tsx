@@ -174,8 +174,8 @@ const UserPage = () => {
           {currentUser?.id === user.id && <BorderedSection title={"Passkeys"}>
             <PasskeyManager/>
           </BorderedSection>}
-          {currentUser?.id === user.id && <BorderedSection title={"API Keys"}>
-            <ApiKeyManager/>
+          {canCreateToken && user.id && <BorderedSection title={"API Keys"}>
+            <ApiKeyManager key={user.id} userId={user.id} canCreate={Boolean(canCreateToken)} isOwnPage={currentUser?.id === user.id}/>
           </BorderedSection>}
           <BorderedSection title={"Actions"}>
             <Stack direction={"row"} spacing={"1em"} justifyContent={"center"}>

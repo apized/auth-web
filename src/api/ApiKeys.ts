@@ -21,8 +21,10 @@ const request = async <T>(path: string, method: 'GET' | 'POST' | 'DELETE', body?
   return payload as T;
 };
 
-export const listApiKeys = (): Promise<Page<ApiKey>> => request('/apiKeys', 'GET');
+export const listApiKeys = (userId: string): Promise<Page<ApiKey>> =>
+  request(`/apiKeys?${new URLSearchParams({ search: `userId=${userId}` })}`, 'GET');
 
-export const createApiKey = (name: string): Promise<CreatedApiKey> => request('/apiKeys', 'POST', { name });
+export const createApiKey = (name: string, targetUserId?: string): Promise<CreatedApiKey> =>
+  request(targetUserId ? `/users/${encodeURIComponent(targetUserId)}/apiKeys` : '/apiKeys', 'POST', { name });
 
 export const revokeApiKey = (id: string): Promise<ApiKey> => request(`/apiKeys/${id}`, 'DELETE');

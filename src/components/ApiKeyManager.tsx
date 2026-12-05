@@ -1,11 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, List, ListItem, ListItemText, Stack, TextField, Typography } from '@mui/material';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { ApiKey, createApiKey, listApiKeys, revokeApiKey } from '../api/ApiKeys';
 import { useSnackbar } from 'notistack';
 
-const ApiKeyManager = () => {
+const ApiKeyManager = ({ userId, canCreate, isOwnPage }: { userId: string; canCreate: boolean; isOwnPage: boolean }) => {
   const { enqueueSnackbar } = useSnackbar();
   const [ apiKeys, setApiKeys ] = useState<ApiKey[]>([]);
   const [ loading, setLoading ] = useState(true);
@@ -13,24 +13,25 @@ const ApiKeyManager = () => {
   const [ name, setName ] = useState('');
   const [ createdKey, setCreatedKey ] = useState<string>();
 
-  const load = useCallback(async () => {
-    try {
-      setLoading(true);
-      setApiKeys((await listApiKeys()).content);
-    } catch (error) {
-      enqueueSnackbar(error instanceof Error ? error.message : 'Unable to load API keys', { variant: 'error' });
-    } finally {
-      setLoading(false);
-    }
-  }, [ enqueueSnackbar ]);
-
-  useEffect(() => { load(); }, [ load ]);
+  useEffect(() => {
+    let active = true;
+    setApiKeys([]);
+    setLoading(true);
+    listApiKeys(userId).then((page) => {
+      if (active) setApiKeys(page.content);
+    }).catch((error) => {
+      if (active) enqueueSnackbar(error instanceof Error ? error.message : 'Unable to load API keys', { variant: 'error' });
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
+  }, [ userId, enqueueSnackbar ]);
 
   const create = async () => {
-    if (!name.trim()) return;
+    if (!canCreate || !name.trim()) return;
     try {
       setWorking(true);
-      const apiKey = await createApiKey(name.trim());
+      const apiKey = await createApiKey(name.trim(), isOwnPage ? undefined : userId);
       setApiKeys((current) => [ ...current, { id: apiKey.id, name: apiKey.name } ]);
       setCreatedKey(apiKey.key);
       setName('');
@@ -68,10 +69,10 @@ const ApiKeyManager = () => {
   return (
     <Stack spacing="1em">
       <Typography variant="body2">API keys are shown only once when created. Store them securely.</Typography>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing="1em">
+      {canCreate ? <Stack direction={{ xs: 'column', sm: 'row' }} spacing="1em">
         <TextField label="Name" value={name} onChange={(event) => setName(event.target.value)} disabled={working}/>
         <Button variant="contained" disabled={working || !name.trim()} onClick={create}>Create API key</Button>
-      </Stack>
+      </Stack> : <Typography variant="body2">API keys can only be created by their owner.</Typography>}
       {loading ? <CircularProgress size="1.5em"/> : (
         <List dense disablePadding>
           {apiKeys.map((apiKey) => (

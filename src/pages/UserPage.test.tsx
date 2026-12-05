@@ -13,21 +13,21 @@ jest.mock('../api/ApiHooks', () => ({
 jest.mock('../api/Api', () => ({ __esModule: true, default: () => ({}), Service: { Auth: 'auth' }, serviceRegistry: {} }));
 jest.mock('../context/UserContext', () => ({ useAuthContext: () => ({ id: mockCurrentUserId, isAllowed: () => true }) }));
 jest.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar: jest.fn() }) }));
-jest.mock('../components/ApiKeyManager', () => () => <div>API key manager</div>);
+jest.mock('../components/ApiKeyManager', () => ({ userId, canCreate }: { userId: string; canCreate: boolean }) => <div>API key manager for {userId}, create: {String(canCreate)}</div>);
 jest.mock('../components/PasskeyManager', () => () => null);
 jest.mock('../components/UserForm', () => () => null);
 jest.mock('../components/audit/ApizedAudit', () => () => null);
 
-test('does not show the current administrator’s API keys on another user’s page', () => {
+test('shows an administrator the selected user’s API key manager with create access', () => {
   mockViewedUserId = 'other-user';
   mockCurrentUserId = 'admin';
   render(<UserPage/>);
-  expect(screen.queryByText('API key manager')).toBeNull();
+  expect(screen.getByText('API key manager for other-user, create: true')).toBeTruthy();
 });
 
-test('shows the API key manager on the current user’s page', () => {
+test('shows the API key manager with create access on the current user’s page', () => {
   mockViewedUserId = 'admin';
   mockCurrentUserId = 'admin';
   render(<UserPage/>);
-  expect(screen.getByText('API key manager')).toBeTruthy();
+  expect(screen.getByText('API key manager for admin, create: true')).toBeTruthy();
 });
