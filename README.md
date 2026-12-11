@@ -80,7 +80,8 @@ The snapshot is generated from the newest contract, which the server does not al
 
 - Every path the generated descriptors use exists on both contracts (`/roles`, `/users`, `/oauths`, `/apiKeys`, `/passkeys`). The only path 1.1.13 adds is `/tokens/self`, which this app does not call.
 - Every model is field-identical across the two contracts - compare `role`/`user`/`oauth`/`apiKey`/`passkey` on the older server with `AuthRole`/`AuthUser`/`AuthOauth`/`AuthApiKey`/`AuthPasskey` on the newer one. They differ only in name: 1.1.13 gives the resource models an `Auth` prefix because the unprefixed names belong to the core security models that token endpoints return. Comparing same-named schemas across versions is misleading; `Role` in one contract is not `Role` in the other.
-- So an older server is skew, not breakage: nothing the app calls is missing and no field it reads has moved. Passkeys are the real exception - 1.1.3 neither serialises challenge options nor enforces a relying-party policy, so passkey registration cannot work there at all.
+- So an older server is skew, not breakage: nothing the app calls is missing and no field it reads has moved.
+- Passkeys are the exception, and it is a contract gap rather than field skew. An older server serves the same six passkey paths, but its document declares none of the challenge schemas (`RegistrationOptions`, `AuthenticationOptions`, `RelyingParty`, `CredentialDescriptor`, `UserIdentity`): the challenge responses are unconstrained objects. The routes therefore exist while the option payloads are undeclared, which is why the ceremony cannot work there - and why client-side validation has nothing to validate against. 1.1.3 also predates the relying-party policy, so nothing refuses a bad rp-id/origin pairing.
 
 Do not regenerate against an older server to "match" it. That reintroduces the numeric-suffix churn (`Role_1`, `User_1`) and pins the app to a contract on its way out.
 
