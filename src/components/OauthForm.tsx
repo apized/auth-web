@@ -1,3 +1,4 @@
+import { apiProblem } from '@apized/client';
 import { Button, Stack } from "@mui/material";
 import React from "react";
 import apiFor, { ApiError } from "../api/Api";
@@ -45,7 +46,8 @@ const OauthForm = (
           enqueueSnackbar(`Oauth '${u.name}' updated!`, { variant: "success" });
           navigate('/oauths');
         }).catch((e: ApiError) => {
-          e.errors.map(error => enqueueSnackbar(error.message, { variant: "error" }))
+          apiProblem(e).fieldErrors.forEach(({ field, message }) => formik.setFieldError(field, message));
+          apiProblem(e).messages.forEach(message => enqueueSnackbar(message, { variant: "error" }))
         })
       } else {
         oauthApi.create({
@@ -54,7 +56,8 @@ const OauthForm = (
           onClose(u);
           enqueueSnackbar(`Oauth '${u.name}' created!`, { variant: "success" });
         }).catch((e: ApiError) => {
-          e.errors.map(error => enqueueSnackbar(error.message, { variant: "error" }))
+          apiProblem(e).fieldErrors.forEach(({ field, message }) => formik.setFieldError(field, message));
+          apiProblem(e).messages.forEach(message => enqueueSnackbar(message, { variant: "error" }))
         })
       }
     },

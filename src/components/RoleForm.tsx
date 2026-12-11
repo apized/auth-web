@@ -1,3 +1,4 @@
+import { apiProblem } from '@apized/client';
 import { Button, Stack } from "@mui/material";
 import React from "react";
 import apiFor, { ApiError } from "../api/Api";
@@ -38,7 +39,8 @@ const RoleForm = (
           onClose(u);
           enqueueSnackbar(`Role '${u.name}' updated!`, { variant: "success" });
         }).catch((e: ApiError) => {
-          e.errors.map(error => enqueueSnackbar(error.message, { variant: "error" }))
+          apiProblem(e).fieldErrors.forEach(({ field, message }) => formik.setFieldError(field, message));
+          apiProblem(e).messages.forEach(message => enqueueSnackbar(message, { variant: "error" }))
         })
       } else {
         roleApi.create({
@@ -47,7 +49,8 @@ const RoleForm = (
           onClose(u);
           enqueueSnackbar(`Role '${u.name}' created!`, { variant: "success" });
         }).catch((e: ApiError) => {
-          e.errors.map(error => enqueueSnackbar(error.message, { variant: "error" }))
+          apiProblem(e).fieldErrors.forEach(({ field, message }) => formik.setFieldError(field, message));
+          apiProblem(e).messages.forEach(message => enqueueSnackbar(message, { variant: "error" }))
         })
       }
     },

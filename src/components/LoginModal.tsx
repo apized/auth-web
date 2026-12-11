@@ -1,3 +1,4 @@
+import { apiProblem } from '@apized/client';
 import { useFormik } from 'formik';
 import React from 'react';
 import * as Yup from 'yup';
@@ -46,7 +47,7 @@ const LoginModal = ({
       await authenticateWithPasskey();
       eventBus.dispatch('login-success');
     } catch (error) {
-      enqueueSnackbar(error instanceof Error ? error.message : 'Unable to sign in with a passkey', { variant: 'error' });
+      enqueueSnackbar(apiProblem(error).message || 'Unable to sign in with a passkey', { variant: 'error' });
     }
   };
 

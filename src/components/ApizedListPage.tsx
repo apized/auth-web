@@ -1,8 +1,8 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import { Box, Button, Dialog, DialogContent, DialogProps, DialogTitle, IconButton, Stack } from "@mui/material";
+import { Alert, Box, Button, Dialog, DialogContent, DialogProps, DialogTitle, IconButton, Stack } from "@mui/material";
 import { Operation, SearchTerm, SortDirection, SortTerm } from "../api/Search";
 import { Model } from "../api/models/Base";
-import { ApizedContext, ApizedDefinition } from "../api/Api";
+import { ApizedContext, ApizedDefinition, ListParams, Page } from "../api/Api";
 import { ReactElement, ReactNode, useEffect, useState } from "react";
 import { useEventBus } from "../lib/bus/EventBus";
 import { useApiList } from "../api/ApiHooks";
@@ -58,7 +58,9 @@ const ApizedListPage = <T extends Model, F extends ApizedFormProps<T> = ApizedFo
   searchConfig,
   dialogProps = { fullWidth: true, maxWidth: "sm" },
   refetchTrigger = 0,
-  disableCreatedAt = false
+  disableCreatedAt = false,
+  listOverride,
+  formatListError
 }: {
   actions?: {
     display: string;
@@ -79,6 +81,8 @@ const ApizedListPage = <T extends Model, F extends ApizedFormProps<T> = ApizedFo
   dialogProps?: Omit<DialogProps, 'open'>
   refetchTrigger?: number
   disableCreatedAt?: boolean
+  listOverride?: (params: ListParams<T>) => Promise<Page<T>>
+  formatListError?: (error: unknown) => string
 }): ReactElement => {
   const eventBus = useEventBus();
   const [ searchParams, setSearchParams ] = useSearchParams();
@@ -96,7 +100,7 @@ const ApizedListPage = <T extends Model, F extends ApizedFormProps<T> = ApizedFo
   }, [ refetchTrigger ]);
 
 
-  const { data: results, loading, refetch } = useApiList<T>(
+  const { data: results, error, loading, refetch } = useApiList<T>(
     query,
     context,
     {
@@ -105,7 +109,8 @@ const ApizedListPage = <T extends Model, F extends ApizedFormProps<T> = ApizedFo
       fields: !disableCreatedAt && fields ? [ 'createdAt' ].concat(fields) : fields,
       search,
       sort
-    }
+    },
+    listOverride
   )
 
   const actualColumns = disableCreatedAt ? columns : [ {
@@ -118,12 +123,13 @@ const ApizedListPage = <T extends Model, F extends ApizedFormProps<T> = ApizedFo
 
   useEffect(() => eventBus.effect('login-success', refetch), [ eventBus, refetch ]);
 
-  if (!loading && !entries.length) {
+  if (!loading && !error && !entries.length) {
     eventBus.dispatch('user-refetch');
   }
 
   return (
     <Stack spacing={"1em"}>
+      {error ? <Alert severity="error">{formatListError ? formatListError(error) : 'Unable to load results. Please retry.'}</Alert> : null}
       <Stack direction={"row"} spacing={"1em"} alignItems={"center"}>
         <SearchBar
           config={searchConfig}

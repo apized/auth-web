@@ -1,3 +1,4 @@
+import { apiProblem } from '@apized/client';
 import React from 'react';
 import { useNavigate } from "react-router-dom";
 import { IconButton, Stack } from "@mui/material";
@@ -10,6 +11,7 @@ import RoleForm from "../components/RoleForm";
 import { Delete } from "@mui/icons-material";
 import apiFor, { ApiError } from "../api/Api";
 import { useSnackbar } from "notistack";
+import { listRoles, RoleSearchValueError } from "../api/RoleList";
 
 const RolesPage = () => {
   const navigate = useNavigate();
@@ -57,7 +59,7 @@ const RolesPage = () => {
                     setRefreshTrigger(new Date().getTime())
                   })
                   .catch((e: ApiError) => {
-                    e.errors.map((error) => snackbar.enqueueSnackbar(error.message, { variant: "error" }))
+                    apiProblem(e).messages.map((message) => snackbar.enqueueSnackbar(message, { variant: "error" }))
                   });
               }}
             >
@@ -67,6 +69,8 @@ const RolesPage = () => {
         ]}
         context={{}}
         query={Apis.Auth.Role}
+        listOverride={listRoles}
+        formatListError={(error) => error instanceof RoleSearchValueError ? error.message : 'Unable to load results. Please retry.'}
         form={RoleForm}
         onRowClick={(user) => navigate(`/roles/${user.id}`)}
         searchConfig={searchConfig}

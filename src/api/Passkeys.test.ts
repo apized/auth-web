@@ -23,18 +23,19 @@ test('decodes WebAuthn options only for binary challenge and credential IDs', ()
 test('requests a discoverable authentication challenge with an empty JSON body', async () => {
   const fetchMock = jest.fn().mockResolvedValue({
     ok: false,
-    json: async () => ({ message: 'test challenge rejected' }),
+    status: 400,
+    text: async () => JSON.stringify({ message: 'test challenge rejected' }),
   });
   const originalFetch = global.fetch;
   global.fetch = fetchMock;
   try {
-    await expect(authenticateWithPasskey()).rejects.toThrow('test challenge rejected');
+    await expect(authenticateWithPasskey()).rejects.toMatchObject({ status: 400, body: { message: 'test challenge rejected' } });
     expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining('/passkeys/challenges/authentication'),
+      expect.objectContaining({ pathname: '/passkeys/challenges/authentication' }),
       expect.objectContaining({
         body: '{}',
         credentials: 'include',
-        headers: { 'content-type': 'application/json' },
+        headers: expect.any(Headers),
         method: 'POST',
       }),
     );

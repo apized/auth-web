@@ -1,3 +1,4 @@
+import { apiProblem } from '@apized/client';
 import { Button, Checkbox, FormControl, FormControlLabel, FormGroup, Stack, TextField } from "@mui/material";
 import React from "react";
 import apiFor, { ApiError } from "../api/Api";
@@ -56,7 +57,8 @@ const UserForm = (
           onClose(u);
           enqueueSnackbar(`User '${u.name}' updated!`, { variant: "success" });
         }).catch((e: ApiError) => {
-          e.errors.map(error => enqueueSnackbar(error.message, { variant: "error" }))
+          apiProblem(e).fieldErrors.forEach(({ field, message }) => formik.setFieldError(field, message));
+          apiProblem(e).messages.forEach(message => enqueueSnackbar(message, { variant: "error" }))
         })
       } else {
         userApi.create({
@@ -65,7 +67,8 @@ const UserForm = (
           onClose(u);
           enqueueSnackbar(`User '${u.name}' created!`, { variant: "success" });
         }).catch((e: ApiError) => {
-          e.errors.map(error => enqueueSnackbar(error.message, { variant: "error" }))
+          apiProblem(e).fieldErrors.forEach(({ field, message }) => formik.setFieldError(field, message));
+          apiProblem(e).messages.forEach(message => enqueueSnackbar(message, { variant: "error" }))
         })
       }
     },

@@ -1,3 +1,4 @@
+import { apiProblem } from '@apized/client';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button, CircularProgress, IconButton, List, ListItem, ListItemText, Stack, Typography } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -20,7 +21,7 @@ const PasskeyManager = () => {
       setLoading(true);
       setPasskeys(await listPasskeys());
     } catch (error) {
-      enqueueSnackbar(error instanceof Error ? error.message : 'Unable to load passkeys', { variant: 'error' });
+      enqueueSnackbar(apiProblem(error).message || 'Unable to load passkeys', { variant: 'error' });
     } finally {
       setLoading(false);
     }
@@ -35,7 +36,7 @@ const PasskeyManager = () => {
       setPasskeys((current) => [ ...current, passkey ]);
       enqueueSnackbar('Passkey added', { variant: 'success' });
     } catch (error) {
-      enqueueSnackbar(error instanceof Error ? error.message : 'Unable to add passkey', { variant: 'error' });
+      enqueueSnackbar(apiProblem(error).message || 'Unable to add passkey', { variant: 'error' });
     } finally {
       setWorking(false);
     }
@@ -49,7 +50,7 @@ const PasskeyManager = () => {
       setPasskeys((current) => current.filter(({ id }) => id !== passkey.id));
       enqueueSnackbar('Passkey removed', { variant: 'success' });
     } catch (error) {
-      enqueueSnackbar(error instanceof Error ? error.message : 'Unable to remove passkey', { variant: 'error' });
+      enqueueSnackbar(apiProblem(error).message || 'Unable to remove passkey', { variant: 'error' });
     } finally {
       setWorking(false);
     }

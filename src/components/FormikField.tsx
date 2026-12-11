@@ -63,6 +63,7 @@ const FormikField = ({
 }) => {
   const [ inputValue, setInputValue ] = React.useState('');
   const [ loading, setLoading ] = useState(false);
+  const [ loadError, setLoadError ] = useState(false);
   const [ asyncOptions, setAsyncOptions ] = useState<{ label: string, value: string }[]>([]);
   const [ value, setValue ] = useState<{ label: string, value: string }>({
     label: '',
@@ -73,6 +74,7 @@ const FormikField = ({
 
   const load = (cb?: () => void) => {
     setLoading(true);
+    setLoadError(false);
     api?.list({
       search: inputValue
         ? (async!.query.search || []).concat([
@@ -95,6 +97,10 @@ const FormikField = ({
       if (cb) {
         cb();
       }
+    }).catch(() => {
+      setLoading(false);
+      setAsyncOptions([]);
+      setLoadError(true);
     });
   };
 
@@ -112,6 +118,9 @@ const FormikField = ({
             value: selected[async!.value || 'id']
           });
           setLoading(false);
+        }).catch(() => {
+          setLoading(false);
+          setLoadError(true);
         });
       } else {
         load(() => setInitialized(true));
@@ -188,7 +197,7 @@ const FormikField = ({
             }
             selectOnFocus
           />
-          <FormHelperText>{formik.touched[field] && formik.errors[field]}</FormHelperText>
+          <FormHelperText>{loadError ? 'Unable to load options. Check the search value and try again.' : formik.touched[field] && formik.errors[field]}</FormHelperText>
         </FormControl>
       );
     case "select":

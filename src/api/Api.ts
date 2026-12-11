@@ -3,11 +3,12 @@ import { AuthUser } from './models/Auth';
 import { Model, UUID } from './models/Base';
 import { SearchTerm, SortDirection, SortTerm } from './Search';
 import { EventBus } from "../lib/bus/EventBus";
+import { ApiError as ClientApiError, ApiProblem, apiProblem, createClient, SearchOperator } from '@apized/client';
 
 const eventBus = new EventBus();
 
 export const serviceRegistry: { [key: string]: string } = {
-  auth: window._env_.AUTH_SERVER_URL || 'https://auth-server.local.mooglest.com',
+  auth: window._env_?.AUTH_SERVER_URL || 'https://auth-server.local.mooglest.com',
 };
 
 export enum Service {
@@ -89,10 +90,14 @@ export type ApizedContext = {
   token?: string;
 };
 
+export const observeProblem = (problem: ApiProblem) => {
+  if (problem.status === 401) eventBus.dispatch('user-refetch');
+};
+
 const responseHandler = async <T extends Model | Page<Model>>(
   response: Response,
   onSuccess?: (obj: T) => void,
-  onError?: (error: ApiError) => void,
+  onError?: (error: unknown) => void,
 ) => {
   const json = await response.json();
 
@@ -103,18 +108,11 @@ const responseHandler = async <T extends Model | Page<Model>>(
     return json;
   }
 
-  const hasNotAllowedError = (json as ApiError).errors?.some((e) => {
-    return (
-      e.message.indexOf('Not allowed') !== -1 ||
-      e.message.indexOf('Unauthorized') !== -1
-    );
-  });
-  if (hasNotAllowedError) {
-    eventBus.dispatch('user-refetch');
-  }
+  const error = new ClientApiError(response.status, json, response);
+  observeProblem(apiProblem(error));
 
   if (onError) {
-    onError(json);
+    onError(error);
   }
 
   return null;
@@ -126,18 +124,7 @@ const errorHandler = (
 ) => {
   return onError
     ? (error: any): void => {
-      let msg;
-      if (error?.message) {
-        // Micronaut error
-        msg = error.message;
-      } else if ((error as ApiError)?.errors) {
-        // Apized error
-        msg = (error as ApiError).errors?.[0].message;
-      } else {
-        // Unnkown error
-        msg = error;
-      }
-      onError(msg);
+      onError(apiProblem(error).message);
       reject(error);
     }
     : reject;
@@ -234,29 +221,6 @@ const apiFor = <T extends Model>(
     };
   }
 
-  const create = async ({
-    fields,
-    headers = {},
-    obj,
-    onError
-  }: CreateParams<T>): Promise<T> => {
-    return new Promise<T>((resolve, reject) => {
-      fetch(endpoint({ fields }), {
-        body: JSON.stringify(obj),
-        credentials: 'include',
-        headers: {
-          ...defaultHeaders,
-          ...headers,
-        },
-        method: 'POST',
-      })
-        .then((r) =>
-          responseHandler<T>(r, resolve, errorHandler(reject, onError)),
-        )
-        .catch(errorHandler(reject, onError));
-    });
-  };
-
   const list = async ({
     page = 0,
     pageSize = 10,
@@ -282,74 +246,35 @@ const apiFor = <T extends Model>(
     });
   };
 
-  const get = ({
-    path,
-    id,
-    fields,
-    headers = {},
-    onError,
-  }: GetParams<T>): Promise<T> => {
-    return new Promise<T>((resolve, reject) => {
-      fetch(endpoint({ fields, id, path }), {
-        credentials: 'include',
-        headers: {
-          ...defaultHeaders,
-          ...headers,
-        },
-        method: 'GET',
-      })
-        .then((r) =>
-          responseHandler<T>(r, resolve, errorHandler(reject, onError)),
-        )
-        .catch(errorHandler(reject, onError));
-    });
+  // Nested search remains on the legacy transport until the server supports it safely.
+  const clientFor = (path = type.path) => {
+    const scope: Record<string, string> = {};
+    for (const [key, value] of Object.entries(context)) {
+      if (key !== 'token' && value) scope[key] = typeof value === 'string' ? value : value.id || '';
+    }
+    const client = createClient({ baseUrl: server, credentials: 'include', headers: defaultHeaders, onProblem: observeProblem });
+    return { resource: client.resource<T>(path, scope), endpoint: client.endpoint(path, scope) };
   };
-
-  const update = ({
-    id,
-    obj,
-    fields,
-    headers = {},
-    onError,
-  }: UpdateParams<T>): Promise<T> => {
-    return new Promise<T>((resolve, reject) => {
-      fetch(endpoint({ fields, id }), {
-        body: JSON.stringify(obj),
-        credentials: 'include',
-        headers: {
-          ...defaultHeaders,
-          ...headers,
-        },
-        method: 'PUT',
-      })
-        .then((r) =>
-          responseHandler<T>(r, resolve, errorHandler(reject, onError)),
-        )
-        .catch(errorHandler(reject, onError));
-    });
+  const compatible = async <R>(request: () => Promise<R>, onError?: (error: string) => void): Promise<R> => {
+    try {
+      return await request();
+    } catch (error) {
+      if (onError) onError(apiProblem(error).message);
+      throw error;
+    }
   };
-
-  const remove = ({
-    id,
-    headers = {},
-    onError,
-  }: RemoveParams<T>): Promise<void> => {
-    return new Promise<void>((resolve, reject) => {
-      fetch(endpoint({ id }), {
-        credentials: 'include',
-        headers: {
-          ...defaultHeaders,
-          ...headers,
-        },
-        method: 'DELETE',
-      })
-        .then((r) =>
-          responseHandler<T>(r, () => resolve(), errorHandler(reject, onError)),
-        )
-        .catch(errorHandler(reject, onError));
-    });
+  return {
+    create: (params) => compatible(() => clientFor().resource.create(params.obj, params), params.onError),
+    get: (params) => compatible(() => params.id ? clientFor(params.path).resource.get(params.id, params) : clientFor(params.path).endpoint.request<T>('GET', { headers: params.headers, query: params.fields ? { fields: params.fields.join(',') } : undefined }), params.onError),
+    list: (params) => !!params.search?.some(term => term.field?.includes('.')) ? list(params) : compatible(() => clientFor().resource.list({
+      ...params,
+      page: params.page || undefined,
+      pageSize: params.pageSize || 10,
+      search: params.search?.map(term => ({ field: term.field || '', operator: term.op as SearchOperator, value: term.value })),
+      sort: params.sort?.map(term => ({ field: term.field || '', direction: term.direction === SortDirection.Asc ? 'asc' : 'desc' })),
+    }), params.onError),
+    update: (params) => compatible(() => clientFor().resource.update(params.id, params.obj, params), params.onError),
+    remove: (params) => compatible(() => params.id ? clientFor().resource.remove(params.id, params) : clientFor().endpoint.request('DELETE', { headers: params.headers, response: 'none' }), params.onError),
   };
-
-  return { create, get, list, remove, update };
 };
 export default apiFor;

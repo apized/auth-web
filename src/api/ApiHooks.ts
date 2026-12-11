@@ -33,6 +33,7 @@ const useApi = <T extends Model>(
     | UpdateParams<T>
     | RemoveParams<T>,
   operation: ApiOperation,
+  listOverride?: (params: ListParams<T>) => Promise<Page<T>>,
 ) => {
   const [requests, setRequests] = useState(1);
   const [loading, setLoading] = useState<boolean>(true);
@@ -43,15 +44,20 @@ const useApi = <T extends Model>(
   const paramsStr = JSON.stringify(params);
 
   useEffect(() => {
+    let cancelled = false;
     const api = apiFor(type, context);
     const fetchData = async () => {
       setLoading(true);
+      setError(undefined);
+      setData(undefined);
 
       try {
         switch (operation) {
-          case ApiOperation.List:
-            setData(await api.list(params as ListParams<T>));
+          case ApiOperation.List: {
+            const result = await (listOverride ? listOverride(params as ListParams<T>) : api.list(params as ListParams<T>));
+            if (!cancelled) setData(result);
             break;
+          }
           case ApiOperation.Get:
             setData(await api.get(params as GetParams<T>));
             break;
@@ -68,15 +74,16 @@ const useApi = <T extends Model>(
             throw Error(`Unknown operation ${operation as string}`);
         }
       } catch (e) {
-        setError(e);
+        if (!cancelled) setError(e);
       }
 
-      setLoading(false);
+      if (!cancelled) setLoading(false);
     };
 
     fetchData();
+    return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [requests, contextStr, paramsStr, type]);
+  }, [requests, contextStr, paramsStr, type, listOverride]);
 
   const refetch = () => {
     setLoading(true);
@@ -91,8 +98,9 @@ export const useApiList = <T extends Model>(
   type: ApizedDefinition<T>,
   context: ApizedContext,
   params: ListParams<T>,
+  listOverride?: (params: ListParams<T>) => Promise<Page<T>>,
 ) => {
-  const hook = useApi(type, context, params, ApiOperation.List);
+  const hook = useApi(type, context, params, ApiOperation.List, listOverride);
   return {
     data: hook.data as Page<T>,
     error: hook.error,

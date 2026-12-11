@@ -26,7 +26,7 @@ const AsyncBubbleField = ({
   const [ inputValue, setInputValue ] = useState(value || '');
   const [ selection, setSelection ] = useState<AutocompleteOption>();
 
-  const { data, loading } = useApiList<any>(options.query.definition, options.query.context, {
+  const { data, loading, error } = useApiList<any>(options.query.definition, options.query.context, {
     search: inputValue ? (options.query.search || []).concat([ {
       field: options.label || 'name',
       op: Operation.Like,
@@ -37,7 +37,7 @@ const AsyncBubbleField = ({
 
   const filteredOptions = loading
     ? []
-    : (data?.content?.map((r) => {
+    : ((data?.content || []).map((r) => {
       return options.transform
         ? options.transform(r)
         : {
@@ -95,6 +95,8 @@ const AsyncBubbleField = ({
           <TextField
             {...params}
             label={label}
+            error={!!error}
+            helperText={error ? 'Unable to load options. Check the search value and try again.' : undefined}
             InputProps={{
               ...params.InputProps,
               endAdornment: (

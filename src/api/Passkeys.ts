@@ -1,4 +1,6 @@
 import { Model } from './models/Base';
+import { createClient } from '@apized/client';
+import { observeProblem } from './Api';
 
 const authServer = window._env_?.AUTH_SERVER_URL || 'https://auth-server.local.mooglest.com';
 
@@ -89,20 +91,8 @@ const serializeCredential = (credential: PublicKeyCredential): CredentialRespons
   };
 };
 
-const request = async <T>(path: string, method: 'GET' | 'POST' | 'DELETE', body?: unknown): Promise<T> => {
-  const response = await fetch(`${authServer}${path}`, {
-    body: body === undefined ? undefined : JSON.stringify(body),
-    credentials: 'include',
-    headers: body === undefined ? undefined : { 'content-type': 'application/json' },
-    method,
-  });
-  const payload = await response.json();
-  if (!response.ok) {
-    const message = payload?.errors?.map((error: { message: string }) => error.message).join(', ')
-      || payload?.message || 'Passkey request failed';
-    throw new Error(message);
-  }
-  return payload as T;
+const request = async <T>(path: string, method: 'GET' | 'POST' | 'DELETE', body?: unknown, scope?: Record<string, string>): Promise<T> => {
+  return createClient({ baseUrl: authServer, credentials: 'include', onProblem: observeProblem }).endpoint(path, scope).request<T>(method, { body });
 };
 
 export const isPasskeySupported = (): boolean => {
@@ -136,6 +126,6 @@ export const registerPasskey = async (): Promise<Passkey> => {
 };
 
 export const listPasskeys = (): Promise<Passkey[]> => request('/passkeys', 'GET');
-export const deletePasskey = (id: string): Promise<Passkey> => request(`/passkeys/${id}`, 'DELETE');
+export const deletePasskey = (id: string): Promise<Passkey> => request('/passkeys/[id]', 'DELETE', undefined, { id });
 
 export const __test__ = { base64UrlToUint8Array, decodeOptions, serialize, uint8ArrayToBase64Url };

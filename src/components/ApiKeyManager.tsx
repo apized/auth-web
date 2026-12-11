@@ -1,3 +1,4 @@
+import { apiProblem } from '@apized/client';
 import React, { useEffect, useState } from 'react';
 import { Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, List, ListItem, ListItemText, Stack, TextField, Typography } from '@mui/material';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
@@ -20,7 +21,7 @@ const ApiKeyManager = ({ userId, canCreate, isOwnPage }: { userId: string; canCr
     listApiKeys(userId).then((page) => {
       if (active) setApiKeys(page.content);
     }).catch((error) => {
-      if (active) enqueueSnackbar(error instanceof Error ? error.message : 'Unable to load API keys', { variant: 'error' });
+      if (active) enqueueSnackbar(apiProblem(error).message || 'Unable to load API keys', { variant: 'error' });
     }).finally(() => {
       if (active) setLoading(false);
     });
@@ -36,7 +37,7 @@ const ApiKeyManager = ({ userId, canCreate, isOwnPage }: { userId: string; canCr
       setCreatedKey(apiKey.key);
       setName('');
     } catch (error) {
-      enqueueSnackbar(error instanceof Error ? error.message : 'Unable to create API key', { variant: 'error' });
+      enqueueSnackbar(apiProblem(error).message || 'Unable to create API key', { variant: 'error' });
     } finally {
       setWorking(false);
     }
@@ -50,7 +51,7 @@ const ApiKeyManager = ({ userId, canCreate, isOwnPage }: { userId: string; canCr
       setApiKeys((current) => current.filter(({ id }) => id !== apiKey.id));
       enqueueSnackbar('API key revoked', { variant: 'success' });
     } catch (error) {
-      enqueueSnackbar(error instanceof Error ? error.message : 'Unable to revoke API key', { variant: 'error' });
+      enqueueSnackbar(apiProblem(error).message || 'Unable to revoke API key', { variant: 'error' });
     } finally {
       setWorking(false);
     }

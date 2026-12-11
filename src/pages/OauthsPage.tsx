@@ -1,3 +1,4 @@
+import { apiProblem } from '@apized/client';
 import React from 'react';
 import ApizedListPage from "../components/ApizedListPage";
 import { AuthOauth } from "../api/models/Auth";
@@ -73,7 +74,7 @@ const OauthsPage = () => {
                     setRefreshTrigger(new Date().getTime());
                   })
                   .catch((e: ApiError) => {
-                    e.errors.map((error) => snackbar.enqueueSnackbar(error.message, { variant: "error" }))
+                    apiProblem(e).messages.map((message) => snackbar.enqueueSnackbar(message, { variant: "error" }))
                   });
               }}
             >

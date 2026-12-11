@@ -1,3 +1,4 @@
+import { apiProblem } from '@apized/client';
 import React from 'react';
 import { useNavigate, useParams } from "react-router-dom";
 import { Box, Breadcrumbs, Button, Link, Stack, Typography } from "@mui/material";
@@ -51,7 +52,7 @@ const UserPage = () => {
         refetch();
       })
       .catch((e: ApiError) => {
-        e.errors.map((error) => snackbar.enqueueSnackbar(error.message, { variant: "error" }))
+        apiProblem(e).messages.map((message) => snackbar.enqueueSnackbar(message, { variant: "error" }))
       })
   };
 
@@ -68,7 +69,7 @@ const UserPage = () => {
         refetch();
       })
       .catch((e: ApiError) => {
-        e.errors.map((error) => snackbar.enqueueSnackbar(error.message, { variant: "error" }))
+        apiProblem(e).messages.map((message) => snackbar.enqueueSnackbar(message, { variant: "error" }))
       })
   };
 
