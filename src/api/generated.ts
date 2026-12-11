@@ -211,6 +211,9 @@ export const passkeyResource = {
   scopes: [],
 } as const satisfies ResourceDescriptor;
 
+/** How a relation to Passkey may be sent on create or update. */
+export type PasskeyRef = PasskeyResponse | { id: string };
+
 // Role (roles)
 
 /**
@@ -267,6 +270,9 @@ export const roleResource = {
   scopes: [],
 } as const satisfies ResourceDescriptor;
 
+/** How a relation to Role may be sent on create or update. */
+export type RoleRef = RoleResponse | { id: string };
+
 // User (users)
 
 /**
@@ -283,11 +289,11 @@ export interface UserResponse {
   lastUpdatedBy?: string;
   metadata?: Record<string, unknown>;
   name?: string;
-  passkeys?: Array<Record<string, unknown>>;
+  passkeys?: Array<PasskeyResponse>;
   password?: string;
   passwordResetCode?: string;
   permissions?: Array<string>;
-  roles?: Array<Record<string, unknown>>;
+  roles?: Array<RoleResponse>;
   username?: string;
   verified?: boolean;
   version?: number;
@@ -298,11 +304,11 @@ export interface UserCreate {
   emailVerificationCode?: string;
   metadata?: Record<string, unknown>;
   name: string;
-  passkeys?: Array<Record<string, unknown>>;
+  passkeys?: Array<PasskeyRef>;
   password?: string;
   passwordResetCode?: string;
   permissions?: Array<string>;
-  roles?: Array<Record<string, unknown>>;
+  roles?: Array<RoleRef>;
   username: string;
   verified?: boolean;
   version?: number;
@@ -316,11 +322,11 @@ export interface UserUpdate {
   emailVerificationCode?: string;
   metadata?: Record<string, unknown>;
   name?: string;
-  passkeys?: Array<Record<string, unknown>>;
+  passkeys?: Array<PasskeyRef>;
   password?: string;
   passwordResetCode?: string;
   permissions?: Array<string>;
-  roles?: Array<Record<string, unknown>>;
+  roles?: Array<RoleRef>;
   username?: string;
   verified?: boolean;
   version?: number;

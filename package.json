@@ -3,7 +3,7 @@
   "version": "0.2.5",
   "private": true,
   "dependencies": {
-    "@apized/client": "0.1.5",
+    "@apized/client": "0.1.9",
     "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
     "@emotion/react": "11.11.1",
     "@emotion/styled": "11.11.0",
@@ -34,6 +34,7 @@
     "yup": "1.2.0"
   },
   "devDependencies": {
+    "@apized/codegen": "0.1.9",
     "release": "6.3.1"
   },
   "scripts": {
