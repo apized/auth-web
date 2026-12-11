@@ -69,6 +69,8 @@ Open [http://localhost:8080](http://localhost:8080). The image builds the static
 
 The GitHub Actions workflow builds and publishes multi-platform images to `ghcr.io/apized/auth-web` for configured branch and tag events. Release scripts use the `release` CLI and may require GitHub authentication. A release can create and push a version commit and tag before GitHub release publication completes; check both Git and GitHub release state before retrying a failed release.
 
+Generated API descriptors in `src/api/generated.ts` are derived from the OpenAPI document served by the checked-in development server (`https://auth-server.mooglest.com/swagger/auth-api-0.0.1.yml`) using `@apized/codegen@0.1.5`. Runtime servers are configurable and may expose a different contract; verify compatibility before using these descriptors against another deployment. Custom token, permission, and passkey action routes are not represented by these generated resource descriptors.
+
 ## Project layout
 
 - `src/pages/` — user, role, and OAuth management screens.
