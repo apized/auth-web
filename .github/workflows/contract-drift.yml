@@ -2,6 +2,10 @@ name: Contract drift
 # Scheduled, non-blocking: reports when the contract a running auth server serves no longer
 # matches the snapshot in contract/. Nothing depends on this workflow, so a server deploy can
 # never block a web release - a release gate that talks to a live host couples the two repos.
+#
+# A failure here means the SNAPSHOT IS BEHIND THE SERVER, not that the build is broken. The fix
+# is two commands: `npm run codegen:snapshot` then `npm run codegen`, committed together. The
+# release gate (cicd.yml) compares against the snapshot and stays green throughout.
 on:
   schedule:
     - cron: '0 6 * * 1'

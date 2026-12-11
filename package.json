@@ -35,7 +35,6 @@
   },
   "devDependencies": {
     "@apized/codegen": "0.1.12",
-    "@apized/testing": "0.1.12",
     "release": "6.3.1",
     "yaml": "2.8.1"
   },
