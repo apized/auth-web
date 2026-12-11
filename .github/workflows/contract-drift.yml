@@ -1,0 +1,35 @@
+name: Contract drift
+# Scheduled, non-blocking: reports when the contract a running auth server serves no longer
+# matches the snapshot in contract/. Nothing depends on this workflow, so a server deploy can
+# never block a web release - a release gate that talks to a live host couples the two repos.
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+
+      - name: Regenerate the snapshot from the running server
+        run: npm run codegen:snapshot
+
+      - name: Regenerate descriptors from the fresh snapshot
+        run: npm run codegen
+
+      - name: Report drift
+        run: |
+          if git diff --quiet -- contract/auth-openapi.json src/api/generated.ts; then
+            echo "No drift: the served contract matches contract/auth-openapi.json."
+            exit 0
+          fi
+          echo "::warning::The served contract no longer matches contract/auth-openapi.json."
+          git diff --stat -- contract/auth-openapi.json src/api/generated.ts
+          exit 1

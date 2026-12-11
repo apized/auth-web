@@ -27,8 +27,9 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: CI=true npm test -- --watch=false --runInBand
-      # Fails when the committed descriptors no longer match the contract the auth server serves,
-      # so contract drift surfaces here instead of as a surprise during a later regeneration.
+      # Compares the committed descriptors against the pinned contract snapshot in contract/,
+      # so this release gate stays offline and deterministic. Comparing against a live server
+      # belongs in contract-drift.yml, which is scheduled and non-blocking.
       - run: npm run codegen:check
 
   build:

@@ -69,9 +69,14 @@ Open [http://localhost:8080](http://localhost:8080). The image builds the static
 
 The GitHub Actions workflow builds and publishes multi-platform images to `ghcr.io/apized/auth-web` for configured branch and tag events. Release scripts use the `release` CLI and may require GitHub authentication. A release can create and push a version commit and tag before GitHub release publication completes; check both Git and GitHub release state before retrying a failed release.
 
-Generated API descriptors in `src/api/generated.ts` come from the OpenAPI document the auth server serves, using `@apized/codegen@0.1.10`. Regenerate with `npm run codegen` and verify a committed file is current with `npm run codegen:check`, which exits non-zero on drift and runs in CI. Both follow the target's Swagger UI bootstrap; override the target with `APIZED_CONTRACT_URL`. The default is the staging deployment, which tracks the newest contract; older instances serve an earlier document but remain compatible at runtime because the generated module is compile-time only.
+Generated API descriptors in `src/api/generated.ts` come from `contract/auth-openapi.json`, a committed snapshot of the OpenAPI document the auth server serves, using `@apized/codegen@0.1.12`. Regeneration is offline and deterministic:
 
-Read the generator's stderr notes before committing a regenerated file. They report every skipped custom route (token, permission, passkey and verification actions are `endpoint()`-only and hand-typed, by design rather than oversight) and warn when a model resolves to a numerically suffixed schema name, which signals duplicate simple names in the document and a contract that has not been pinned.
+- `npm run codegen:snapshot` re-reads the served document (following the target's Swagger UI bootstrap) into `contract/auth-openapi.json`. Override the target with `APIZED_CONTRACT_URL`; the default is the staging deployment, which tracks the newest contract.
+- `npm run codegen` regenerates `src/api/generated.ts` from that snapshot.
+- `npm run codegen:check` fails when the committed descriptors do not match the snapshot. CI runs it as a release gate, so drift cannot ship.
+- `npm run codegen:drift` compares the committed descriptors against the live server. The scheduled `Contract drift` workflow runs it and reports, but nothing depends on it: a server deploy must never block a web release.
+
+Read the generator's stderr notes before committing a regenerated file. They report every skipped custom route - token, permission, passkey and verification actions are `endpoint()`-only and hand-typed by design, not by oversight - and warn when a model resolves to a numerically suffixed schema name, which signals duplicate simple names in the document and a contract that has not been pinned.
 
 ## Project layout
 
