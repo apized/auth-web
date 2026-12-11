@@ -76,6 +76,14 @@ Generated API descriptors in `src/api/generated.ts` come from `contract/auth-ope
 - `npm run codegen:check` fails when the committed descriptors do not match the snapshot. CI runs it as a release gate, so drift cannot ship.
 - `npm run codegen:drift` compares the committed descriptors against the live server. The scheduled `Contract drift` workflow runs it and reports, but nothing depends on it: a server deploy must never block a web release.
 
+The snapshot is generated from the newest contract, which the server does not always match: production and coimbra run auth-server 1.1.3 while the snapshot describes 1.1.13. That skew is deliberate, because the alternative is describing a server nobody intends to keep. What it means in practice:
+
+- Every path the generated descriptors use exists on both contracts (`/roles`, `/users`, `/oauths`, `/apiKeys`, `/passkeys`). The only path 1.1.13 adds is `/tokens/self`, which this app does not call.
+- Every model is field-identical across the two contracts - compare `role`/`user`/`oauth`/`apiKey`/`passkey` on the older server with `AuthRole`/`AuthUser`/`AuthOauth`/`AuthApiKey`/`AuthPasskey` on the newer one. They differ only in name: 1.1.13 gives the resource models an `Auth` prefix because the unprefixed names belong to the core security models that token endpoints return. Comparing same-named schemas across versions is misleading; `Role` in one contract is not `Role` in the other.
+- So an older server is skew, not breakage: nothing the app calls is missing and no field it reads has moved. Passkeys are the real exception - 1.1.3 neither serialises challenge options nor enforces a relying-party policy, so passkey registration cannot work there at all.
+
+Do not regenerate against an older server to "match" it. That reintroduces the numeric-suffix churn (`Role_1`, `User_1`) and pins the app to a contract on its way out.
+
 Read the generator's stderr notes before committing a regenerated file. They report every skipped custom route - token, permission, passkey and verification actions are `endpoint()`-only and hand-typed by design, not by oversight - and warn when a model resolves to a numerically suffixed schema name, which signals duplicate simple names in the document and a contract that has not been pinned.
 
 ## Project layout
