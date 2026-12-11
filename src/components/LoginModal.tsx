@@ -2,7 +2,7 @@ import { apiProblem } from '@apized/client';
 import { useFormik } from 'formik';
 import React from 'react';
 import * as Yup from 'yup';
-import { Box, Button, CircularProgress, Dialog, ModalProps, Stack, Tab, Tabs, TextField } from "@mui/material";
+import { Alert, Box, Button, CircularProgress, Dialog, ModalProps, Stack, Tab, Tabs, TextField } from "@mui/material";
 import apiFor, { serviceRegistry } from "../api/Api";
 import { Apis } from "../api/Config";
 import { useEventBus } from "../lib/bus/EventBus";
@@ -21,7 +21,7 @@ const LoginModal = ({
   const { enqueueSnackbar } = useSnackbar();
   const [ value, setValue ] = React.useState(0);
 
-  const { data: oauthPage, loading } = useApiList(Apis.Auth.Oauth, {}, {});
+  const { data: oauthPage, loading, error } = useApiList(Apis.Auth.Oauth, {}, {});
   const login = apiFor(Apis.Auth.Login, {}).create;
   const formik = useFormik({
     initialValues: {
@@ -65,7 +65,9 @@ const LoginModal = ({
             <Box sx={{ width: "22em" }}>
               {value === 0
                 ? <Stack padding={"1em"} spacing={"1em"}>
-                  {oauthPage.content.map(o => (
+                  {error
+                    ? <Alert severity="error">{apiProblem(error).message || 'Unable to load login providers.'}</Alert>
+                    : (oauthPage?.content || []).map(o => (
                     <Button
                       key={o.id}
                       variant={"contained"}
