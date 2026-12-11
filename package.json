@@ -1,6 +1,6 @@
 {
   "name": "auth-web",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "dependencies": {
     "@apized/client": "0.1.9",
