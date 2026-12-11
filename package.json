@@ -3,7 +3,7 @@
   "version": "0.4.2",
   "private": true,
   "dependencies": {
-    "@apized/client": "0.1.9",
+    "@apized/client": "0.1.10",
     "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
     "@emotion/react": "11.11.1",
     "@emotion/styled": "11.11.0",
@@ -34,12 +34,15 @@
     "yup": "1.2.0"
   },
   "devDependencies": {
-    "@apized/codegen": "0.1.9",
+    "@apized/codegen": "0.1.10",
+    "@apized/testing": "0.1.10",
     "release": "6.3.1"
   },
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
+    "codegen": "apized-codegen --url ${APIZED_CONTRACT_URL:-https://auth-server.mooglest.dev/swagger-ui/} --out src/api/generated.ts",
+    "codegen:check": "apized-codegen --url ${APIZED_CONTRACT_URL:-https://auth-server.mooglest.dev/swagger-ui/} --out src/api/generated.ts --check",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "patch": "release patch --skip-questions --publish --show-url",

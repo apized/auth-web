@@ -69,7 +69,9 @@ Open [http://localhost:8080](http://localhost:8080). The image builds the static
 
 The GitHub Actions workflow builds and publishes multi-platform images to `ghcr.io/apized/auth-web` for configured branch and tag events. Release scripts use the `release` CLI and may require GitHub authentication. A release can create and push a version commit and tag before GitHub release publication completes; check both Git and GitHub release state before retrying a failed release.
 
-Generated API descriptors in `src/api/generated.ts` are derived from the OpenAPI document served by the checked-in development server (`https://auth-server.mooglest.com/swagger/auth-api-0.0.1.yml`) using `@apized/codegen@0.1.9`. The same generator produced identical descriptors from the Coimbra deployment's `https://auth.coimbra.studio/swagger/auth-api-0.0.1.yml` when checked. Runtime servers are configurable and may expose a different contract; verify compatibility before using these descriptors against another deployment. Custom token, permission, and passkey action routes are not represented by these generated resource descriptors.
+Generated API descriptors in `src/api/generated.ts` come from the OpenAPI document the auth server serves, using `@apized/codegen@0.1.10`. Regenerate with `npm run codegen` and verify a committed file is current with `npm run codegen:check`, which exits non-zero on drift and runs in CI. Both follow the target's Swagger UI bootstrap; override the target with `APIZED_CONTRACT_URL`. The default is the staging deployment, which tracks the newest contract; older instances serve an earlier document but remain compatible at runtime because the generated module is compile-time only.
+
+Read the generator's stderr notes before committing a regenerated file. They report every skipped custom route (token, permission, passkey and verification actions are `endpoint()`-only and hand-typed, by design rather than oversight) and warn when a model resolves to a numerically suffixed schema name, which signals duplicate simple names in the document and a contract that has not been pinned.
 
 ## Project layout
 

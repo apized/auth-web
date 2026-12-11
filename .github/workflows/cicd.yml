@@ -16,7 +16,24 @@ env:
   REGISTRY_IMAGE: ghcr.io/apized/auth-web
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: CI=true npm test -- --watch=false --runInBand
+      # Fails when the committed descriptors no longer match the contract the auth server serves,
+      # so contract drift surfaces here instead of as a surprise during a later regeneration.
+      - run: npm run codegen:check
+
   build:
+    needs:
+      - verify
     strategy:
       fail-fast: false
       matrix:
