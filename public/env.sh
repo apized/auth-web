@@ -1,42 +1,32 @@
 #!/bin/bash
+#
+# Writes /usr/share/nginx/html/env-config.js from container environment variables.
+#
+# ONLY the names listed in CONFIG_VARS are published. Everything else in the
+# container environment stays server-side. Never switch this to a prefix match or
+# to dumping `printenv`: this file is a static, publicly fetchable script, so any
+# variable added here is readable by every browser, including injected
+# service-link variables and any secret added to the deployment later on.
+set -euo pipefail
 
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 CFG="${SCRIPT_DIR}/env-config.js"
-rm -rf "$CFG"
-touch "$CFG"
 
-echo "$CFG"
-# Add assignment
-echo "window._env_ = {" > "$CFG"
+CONFIG_VARS=(
+  AUTH_SERVER_URL
+)
 
-printenv >> vars
+# Escape a value so it can be embedded in a double-quoted JavaScript string.
+json_string() {
+  printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | tr '\n\r\t' '   '
+}
 
-# Read each line in .env file
-# Each line represents key=value pairs
-while read -r line || [[ -n "$line" ]];
-do
-  if [[ $line = \_* ]] ; then
-    continue
-  fi
+{
+  echo "window._env_ = {"
+  for name in "${CONFIG_VARS[@]}"; do
+    echo "  ${name}: \"$(json_string "${!name-}")\","
+  done
+  echo "};"
+} > "$CFG"
 
-  # Split env variables by character `=`
-  if printf '%s\n' "$line" | grep -q -e '='; then
-    varname=$(printf '%s\n' "$line" | sed -e 's/=.*//')
-    varvalue=$(printf '%s\n' "$line" | sed -e 's/^[^=]*=//')
-  fi
-
-  # Read value of current variable if exists as Environment variable
-  value=$(printf '%s\n' "${!varname}")
-  # Otherwise use value from .env file
-  [[ -z $value ]] && value=${varvalue}
-
-  # Append configuration property to JS file
-  echo "  $varname: \"$value\"," >> "$CFG"
-done < vars
-
-rm vars
-
-echo "};" >> "$CFG"
-
-echo "generated $CFG with content"
-#cat $CFG
+echo "generated $CFG with: ${CONFIG_VARS[*]}"
