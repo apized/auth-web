@@ -1,7 +1,7 @@
 import { createClient, SearchOperator } from '@apized/client';
 import { ListParams, observeProblem, serviceRegistry } from './Api';
 import { AuthRole } from './models/Auth';
-import { roleResource } from './generated';
+import { authRoleResource } from './generated';
 
 export class RoleSearchValueError extends Error {
   constructor() {
@@ -14,7 +14,7 @@ export const listRoles = (params: ListParams<AuthRole>) => {
     return Promise.reject(new RoleSearchValueError());
   }
   const client = createClient({ baseUrl: serviceRegistry.auth, credentials: 'include', onProblem: observeProblem });
-  return client.resource(roleResource).list<AuthRole>({
+  return client.resource(authRoleResource).list<AuthRole>({
     page: params.page,
     pageSize: params.pageSize,
     fields: params.fields,

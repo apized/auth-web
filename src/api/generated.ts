@@ -65,14 +65,14 @@ export function checkPageSize(descriptor: Pick<ResourceDescriptor, 'maxPageSize'
   return pageSize;
 }
 
-// ApiKey (apiKeys)
+// AuthApiKey (apiKeys)
 
 /**
- * An ApiKey as the server returns it.
+ * An AuthApiKey as the server returns it.
  * Only the id is required; everything else is optional because the
  * artifact cannot express nullability or guarantee that a property is present.
  */
-export interface ApiKeyResponse {
+export interface AuthApiKeyResponse {
   createdAt?: string;
   createdBy?: string;
   id: string;
@@ -84,19 +84,19 @@ export interface ApiKeyResponse {
   version?: number;
 }
 
-/** The body accepted when creating an ApiKey. */
-export interface ApiKeyCreate {
+/** The body accepted when creating an AuthApiKey. */
+export interface AuthApiKeyCreate {
   metadata?: Record<string, unknown>;
   name: string;
   version?: number;
 }
 
-/** Operations the server exposes for ApiKey. */
-export type ApiKeyOperationKind = 'create' | 'get' | 'list' | 'remove';
+/** Operations the server exposes for AuthApiKey. */
+export type AuthApiKeyOperationKind = 'create' | 'get' | 'list' | 'remove';
 
-/** Runtime description of the ApiKey resource, for driving @apized/client. */
-export const apiKeyResource = {
-  name: 'ApiKey',
+/** Runtime description of the AuthApiKey resource, for driving @apized/client. */
+export const authApiKeyResource = {
+  name: 'AuthApiKey',
   path: 'apiKeys',
   operations: [
     { kind: 'create', method: 'POST' },
@@ -107,14 +107,14 @@ export const apiKeyResource = {
   scopes: [],
 } as const satisfies ResourceDescriptor;
 
-// Oauth (oauths)
+// AuthOauth (oauths)
 
 /**
- * An Oauth as the server returns it.
+ * An AuthOauth as the server returns it.
  * Only the id is required; everything else is optional because the
  * artifact cannot express nullability or guarantee that a property is present.
  */
-export interface OauthResponse {
+export interface AuthOauthResponse {
   clientId?: string;
   clientSecret?: string;
   createdAt?: string;
@@ -130,8 +130,8 @@ export interface OauthResponse {
   version?: number;
 }
 
-/** The body accepted when creating an Oauth. */
-export interface OauthCreate {
+/** The body accepted when creating an AuthOauth. */
+export interface AuthOauthCreate {
   clientId: string;
   clientSecret: string;
   loginUrl?: string;
@@ -143,10 +143,10 @@ export interface OauthCreate {
 }
 
 /**
- * The body accepted when updating an Oauth.
+ * The body accepted when updating an AuthOauth.
  * Every writable property is optional unless the contract declares requiredOnUpdate.
  */
-export interface OauthUpdate {
+export interface AuthOauthUpdate {
   clientId?: string;
   clientSecret?: string;
   loginUrl?: string;
@@ -157,12 +157,12 @@ export interface OauthUpdate {
   version?: number;
 }
 
-/** Operations the server exposes for Oauth. */
-export type OauthOperationKind = 'create' | 'get' | 'list' | 'remove' | 'update';
+/** Operations the server exposes for AuthOauth. */
+export type AuthOauthOperationKind = 'create' | 'get' | 'list' | 'remove' | 'update';
 
-/** Runtime description of the Oauth resource, for driving @apized/client. */
-export const oauthResource = {
-  name: 'Oauth',
+/** Runtime description of the AuthOauth resource, for driving @apized/client. */
+export const authOauthResource = {
+  name: 'AuthOauth',
   path: 'oauths',
   operations: [
     { kind: 'create', method: 'POST' },
@@ -174,14 +174,14 @@ export const oauthResource = {
   scopes: [],
 } as const satisfies ResourceDescriptor;
 
-// Passkey (passkeys)
+// AuthPasskey (passkeys)
 
 /**
- * A Passkey as the server returns it.
+ * An AuthPasskey as the server returns it.
  * Only the id is required; everything else is optional because the
  * artifact cannot express nullability or guarantee that a property is present.
  */
-export interface PasskeyResponse {
+export interface AuthPasskeyResponse {
   aaguid?: string;
   challengeId?: string;
   createdAt?: string;
@@ -197,12 +197,12 @@ export interface PasskeyResponse {
   version?: number;
 }
 
-/** Operations the server exposes for Passkey. */
-export type PasskeyOperationKind = 'list' | 'remove';
+/** Operations the server exposes for AuthPasskey. */
+export type AuthPasskeyOperationKind = 'list' | 'remove';
 
-/** Runtime description of the Passkey resource, for driving @apized/client. */
-export const passkeyResource = {
-  name: 'Passkey',
+/** Runtime description of the AuthPasskey resource, for driving @apized/client. */
+export const authPasskeyResource = {
+  name: 'AuthPasskey',
   path: 'passkeys',
   operations: [
     { kind: 'list', method: 'GET' },
@@ -211,17 +211,17 @@ export const passkeyResource = {
   scopes: [],
 } as const satisfies ResourceDescriptor;
 
-/** How a relation to Passkey may be sent on create or update. */
-export type PasskeyRef = PasskeyResponse | { id: string };
+/** How a relation to AuthPasskey may be sent on create or update. */
+export type AuthPasskeyRef = AuthPasskeyResponse | { id: string };
 
-// Role (roles)
+// AuthRole (roles)
 
 /**
- * A Role as the server returns it.
+ * An AuthRole as the server returns it.
  * Only the id is required; everything else is optional because the
  * artifact cannot express nullability or guarantee that a property is present.
  */
-export interface RoleResponse {
+export interface AuthRoleResponse {
   createdAt?: string;
   createdBy?: string;
   description?: string;
@@ -234,8 +234,8 @@ export interface RoleResponse {
   version?: number;
 }
 
-/** The body accepted when creating a Role. */
-export interface RoleCreate {
+/** The body accepted when creating an AuthRole. */
+export interface AuthRoleCreate {
   description?: string;
   metadata?: Record<string, unknown>;
   name: string;
@@ -243,22 +243,22 @@ export interface RoleCreate {
 }
 
 /**
- * The body accepted when updating a Role.
+ * The body accepted when updating an AuthRole.
  * Every writable property is optional unless the contract declares requiredOnUpdate.
  */
-export interface RoleUpdate {
+export interface AuthRoleUpdate {
   description?: string;
   metadata?: Record<string, unknown>;
   name?: string;
   version?: number;
 }
 
-/** Operations the server exposes for Role. */
-export type RoleOperationKind = 'create' | 'get' | 'list' | 'remove' | 'update';
+/** Operations the server exposes for AuthRole. */
+export type AuthRoleOperationKind = 'create' | 'get' | 'list' | 'remove' | 'update';
 
-/** Runtime description of the Role resource, for driving @apized/client. */
-export const roleResource = {
-  name: 'Role',
+/** Runtime description of the AuthRole resource, for driving @apized/client. */
+export const authRoleResource = {
+  name: 'AuthRole',
   path: 'roles',
   operations: [
     { kind: 'create', method: 'POST' },
@@ -270,17 +270,17 @@ export const roleResource = {
   scopes: [],
 } as const satisfies ResourceDescriptor;
 
-/** How a relation to Role may be sent on create or update. */
-export type RoleRef = RoleResponse | { id: string };
+/** How a relation to AuthRole may be sent on create or update. */
+export type AuthRoleRef = AuthRoleResponse | { id: string };
 
-// User (users)
+// AuthUser (users)
 
 /**
- * An User as the server returns it.
+ * An AuthUser as the server returns it.
  * Only the id is required; everything else is optional because the
  * artifact cannot express nullability or guarantee that a property is present.
  */
-export interface UserResponse {
+export interface AuthUserResponse {
   createdAt?: string;
   createdBy?: string;
   emailVerificationCode?: string;
@@ -289,55 +289,55 @@ export interface UserResponse {
   lastUpdatedBy?: string;
   metadata?: Record<string, unknown>;
   name?: string;
-  passkeys?: Array<PasskeyResponse>;
+  passkeys?: Array<AuthPasskeyResponse>;
   password?: string;
   passwordResetCode?: string;
   permissions?: Array<string>;
-  roles?: Array<RoleResponse>;
+  roles?: Array<AuthRoleResponse>;
   username?: string;
   verified?: boolean;
   version?: number;
 }
 
-/** The body accepted when creating an User. */
-export interface UserCreate {
+/** The body accepted when creating an AuthUser. */
+export interface AuthUserCreate {
   emailVerificationCode?: string;
   metadata?: Record<string, unknown>;
   name: string;
-  passkeys?: Array<PasskeyRef>;
+  passkeys?: Array<AuthPasskeyRef>;
   password?: string;
   passwordResetCode?: string;
   permissions?: Array<string>;
-  roles?: Array<RoleRef>;
+  roles?: Array<AuthRoleRef>;
   username: string;
   verified?: boolean;
   version?: number;
 }
 
 /**
- * The body accepted when updating an User.
+ * The body accepted when updating an AuthUser.
  * Every writable property is optional unless the contract declares requiredOnUpdate.
  */
-export interface UserUpdate {
+export interface AuthUserUpdate {
   emailVerificationCode?: string;
   metadata?: Record<string, unknown>;
   name?: string;
-  passkeys?: Array<PasskeyRef>;
+  passkeys?: Array<AuthPasskeyRef>;
   password?: string;
   passwordResetCode?: string;
   permissions?: Array<string>;
-  roles?: Array<RoleRef>;
+  roles?: Array<AuthRoleRef>;
   username?: string;
   verified?: boolean;
   version?: number;
 }
 
-/** Operations the server exposes for User. */
-export type UserOperationKind = 'create' | 'get' | 'list' | 'update';
+/** Operations the server exposes for AuthUser. */
+export type AuthUserOperationKind = 'create' | 'get' | 'list' | 'update';
 
-/** Runtime description of the User resource, for driving @apized/client. */
-export const userResource = {
-  name: 'User',
+/** Runtime description of the AuthUser resource, for driving @apized/client. */
+export const authUserResource = {
+  name: 'AuthUser',
   path: 'users',
   operations: [
     { kind: 'create', method: 'POST' },
@@ -350,21 +350,21 @@ export const userResource = {
 
 /** Every model in the contract, keyed by name. */
 export const resources = {
-  ApiKey: apiKeyResource,
-  Oauth: oauthResource,
-  Passkey: passkeyResource,
-  Role: roleResource,
-  User: userResource,
+  AuthApiKey: authApiKeyResource,
+  AuthOauth: authOauthResource,
+  AuthPasskey: authPasskeyResource,
+  AuthRole: authRoleResource,
+  AuthUser: authUserResource,
 } as const;
 
 export type ResourceName = keyof typeof resources;
 
 export type ModelTypes = {
-  ApiKey: { response: ApiKeyResponse; create: ApiKeyCreate; update: never };
-  Oauth: { response: OauthResponse; create: OauthCreate; update: OauthUpdate };
-  Passkey: { response: PasskeyResponse; create: never; update: never };
-  Role: { response: RoleResponse; create: RoleCreate; update: RoleUpdate };
-  User: { response: UserResponse; create: UserCreate; update: UserUpdate };
+  AuthApiKey: { response: AuthApiKeyResponse; create: AuthApiKeyCreate; update: never };
+  AuthOauth: { response: AuthOauthResponse; create: AuthOauthCreate; update: AuthOauthUpdate };
+  AuthPasskey: { response: AuthPasskeyResponse; create: never; update: never };
+  AuthRole: { response: AuthRoleResponse; create: AuthRoleCreate; update: AuthRoleUpdate };
+  AuthUser: { response: AuthUserResponse; create: AuthUserCreate; update: AuthUserUpdate };
 };
 
 export type ResponseOf<Name extends ResourceName> = ModelTypes[Name]['response'];
