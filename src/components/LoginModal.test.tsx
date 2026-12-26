@@ -2,19 +2,19 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import LoginModal from './LoginModal';
 
-const mockUseApiList = jest.fn();
-jest.mock('../api/ApiHooks', () => ({ useApiList: (...args: unknown[]) => mockUseApiList(...args) }));
-jest.mock('../api/Api', () => ({
+const mockUseApiList = vi.fn();
+vi.mock('../api/ApiHooks', () => ({ useApiList: (...args: unknown[]) => mockUseApiList(...args) }));
+vi.mock('../api/Api', () => ({
   __esModule: true,
-  default: () => ({ create: jest.fn().mockResolvedValue({}) }),
+  default: () => ({ create: vi.fn().mockResolvedValue({}) }),
   serviceRegistry: { auth: 'https://auth.example.test' },
   Service: { Auth: 'auth' },
-  observeProblem: jest.fn(),
+  observeProblem: vi.fn(),
 }));
-jest.mock('../lib/bus/EventBus', () => ({
-  useEventBus: () => ({ dispatch: jest.fn(), effect: () => () => undefined }),
+vi.mock('../lib/bus/EventBus', () => ({
+  useEventBus: () => ({ dispatch: vi.fn(), effect: () => () => undefined }),
 }));
-jest.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar: jest.fn() }) }));
+vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar: vi.fn() }) }));
 
 const renderModal = () => render(<LoginModal open onClose={() => undefined}/>);
 
@@ -23,7 +23,7 @@ test('shows an error instead of crashing when login providers cannot be loaded',
     data: undefined,
     loading: false,
     error: new TypeError('Failed to fetch'),
-    refetch: jest.fn(),
+    refetch: vi.fn(),
   });
 
   renderModal();
@@ -40,7 +40,7 @@ test('lists the configured login providers', () => {
     },
     loading: false,
     error: undefined,
-    refetch: jest.fn(),
+    refetch: vi.fn(),
   });
 
   renderModal();

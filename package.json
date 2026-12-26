@@ -4,14 +4,14 @@
   "private": true,
   "dependencies": {
     "@apized/client": "0.1.12",
-    "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
     "@emotion/react": "11.11.1",
     "@emotion/styled": "11.11.0",
     "@mui/icons-material": "5.13.7",
     "@mui/material": "5.13.7",
     "@mui/x-date-pickers": "6.19.5",
-    "@testing-library/jest-dom": "5.16.5",
-    "@testing-library/react": "13.4.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "6.10.0",
+    "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "13.5.0",
     "@types/md5": "2.3.2",
     "@types/react": "18.2.14",
@@ -27,7 +27,6 @@
     "react-dom": "18.2.0",
     "react-modal": "3.16.1",
     "react-router-dom": "6.14.1",
-    "react-scripts": "5.0.1",
     "react-shimmer-components": "1.0.2",
     "styled-components": "6.1.8",
     "web-vitals": "2.1.4",
@@ -35,27 +34,30 @@
   },
   "devDependencies": {
     "@apized/codegen": "0.1.12",
+    "@types/node": "26.6.12",
+    "@vitejs/plugin-react": "6.4.0",
+    "jsdom": "31.3.0",
     "release": "6.3.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2",
     "yaml": "2.8.1"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
+    "dev": "vite",
+    "start": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest",
+    "test:ci": "vitest run",
     "codegen": "apized-codegen --openapi contract/auth-openapi.json --out src/api/generated.ts",
     "codegen:check": "apized-codegen --openapi contract/auth-openapi.json --out src/api/generated.ts --check",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject",
     "patch": "release patch --skip-questions --publish --show-url",
     "minor": "release minor --skip-questions --publish --show-url",
     "major": "release major --skip-questions --publish --show-url",
     "codegen:snapshot": "node scripts/snapshot-contract.mjs",
     "codegen:drift": "apized-codegen --url ${APIZED_CONTRACT_URL:-https://auth-server.mooglest.dev} --out src/api/generated.ts --check"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
   },
   "browserslist": {
     "production": [

@@ -12,6 +12,6 @@ Auth Web is a React/TypeScript frontend for a separate Apized auth server. For s
 
 ## Verification
 
-- Add or update Jest/React Testing Library tests for behavior changes; reproduce bugs before fixing them when practical.
-- Run `CI=true npm test -- --watch=false --runInBand` and `npm run build` for application changes. Report checks that could not be run.
+- Add or update Vitest/React Testing Library tests for behavior changes; reproduce bugs before fixing them when practical.
+- Run `bun run test:ci` and `bun run build` for application changes. Report checks that could not be run.
 - Release scripts modify version control state and publish; run them only when requested. A failed release may already have pushed its commit and tag, so inspect remote and GitHub release state before retrying.

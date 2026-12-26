@@ -1,14 +1,14 @@
-export {};
-const mockDispatch = jest.fn();
-jest.mock('../lib/bus/EventBus', () => ({ EventBus: jest.fn().mockImplementation(() => ({ dispatch: mockDispatch })) }));
+import apiFor, { Service } from './Api';
 
-beforeAll(() => { window._env_ = { AUTH_SERVER_URL: 'https://auth.example.test' }; });
+const { mockDispatch } = vi.hoisted(() => ({ mockDispatch: vi.fn() }));
+// The runtime configuration has to exist before ./Api resolves its auth server address.
+vi.hoisted(() => { window._env_ = { AUTH_SERVER_URL: 'https://auth.example.test' }; });
+vi.mock('../lib/bus/EventBus', () => ({ EventBus: class { dispatch = mockDispatch; } }));
 
 test('only a 401 triggers user refetch, regardless of message', async () => {
-  const { default: apiFor, Service } = require('./Api');
   const api = apiFor({ service: Service.Auth, path: '/roles' });
   for (const status of [403, 401]) {
-    global.fetch = jest.fn().mockResolvedValue({ ok: false, status, text: async () => JSON.stringify({ errors: [{ message: 'Not allowed' }] }) });
+    global.fetch = vi.fn().mockResolvedValue({ ok: false, status, text: async () => JSON.stringify({ errors: [{ message: 'Not allowed' }] }) });
     await expect(api.get({ id: 'one' })).rejects.toMatchObject({ status });
   }
   expect(mockDispatch).toHaveBeenCalledTimes(1);

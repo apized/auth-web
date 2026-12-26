@@ -15,22 +15,22 @@ Available actions depend on the auth server's configuration and the signed-in us
 
 ### Prerequisites
 
-- Node.js and npm compatible with the project's Create React App 5 toolchain.
+- [Bun](https://bun.sh) 1.x, which installs dependencies and runs the scripts. Vite and Vitest come from the project's dependencies.
 - A reachable auth server and an account with the appropriate permissions. Configure the server to accept browser requests and credentials from the frontend origin, including any required CORS and cookie settings.
 - For passkeys, a compatible browser and a suitable secure context, with WebAuthn configured on the auth server.
 
 ### Install and run
 
 ```sh
-npm ci
-npm start
+bun install
+bun run dev
 ```
 
-The development server normally opens at [http://localhost:3000](http://localhost:3000). Before signing in, check the auth server URL in `public/env-config.js` as described below. The application uses hash-based routes, such as `/#/users` and `/#/roles`.
+The development server normally opens at [http://localhost:3000](http://localhost:3000) and moves to the next free port when that one is taken. Before signing in, check the auth server URL in `public/env-config.js` as described below. The application uses hash-based routes, such as `/#/users` and `/#/roles`.
 
 ## Configuration
 
-`public/index.html` loads `env-config.js` before the application. This file defines the browser-visible runtime configuration:
+`index.html` loads `env-config.js` before the application. This file defines the browser-visible runtime configuration:
 
 ```js
 window._env_ = {
@@ -48,11 +48,15 @@ Requests to the auth server include credentials. The frontend's visibility check
 
 | Command | Purpose |
 | --- | --- |
-| `npm start` | Start the development server. |
-| `npm test` | Run the Jest test runner in its normal interactive mode. |
-| `CI=true npm test -- --watch=false --runInBand` | Run the test suite once, suitable for CI or a local check. |
-| `npm run build` | Create an optimized static production build in `build/`. |
-| `npm run patch`, `npm run minor`, `npm run major` | Run the corresponding release command; these modify version control state and publish a release. |
+| `bun run dev` | Start the Vite development server (`bun run start` is an alias). |
+| `bun run test` | Run the Vitest test runner in watch mode. |
+| `bun run test:ci` | Run the test suite once, suitable for CI or a local check. |
+| `bun run typecheck` | Type-check the project without emitting files. |
+| `bun run build` | Type-check, then create an optimized static production build in `build/`. |
+| `bun run preview` | Serve the production build locally. |
+| `bun run patch`, `bun run minor`, `bun run major` | Run the corresponding release command; these modify version control state and publish a release. |
+
+Tests run in jsdom through Vitest with globals enabled, so `describe`, `test`, `expect`, and `vi` are available without imports. `src/setupTests.ts` registers the jest-dom matchers.
 
 ## Docker and deployment
 
@@ -65,16 +69,16 @@ docker run --rm -p 8080:80 \
   auth-web
 ```
 
-Open [http://localhost:8080](http://localhost:8080). The image builds the static application with Node.js and serves it with nginx. The nginx configuration falls back to `index.html` for paths that do not match a static file; this also supports the `/auth/login/:slug` social-login callback path.
+Open [http://localhost:8080](http://localhost:8080). The image builds the static application with Bun and Vite and serves it with nginx. The nginx configuration falls back to `index.html` for paths that do not match a static file; this also supports the `/auth/login/:slug` social-login callback path.
 
 The GitHub Actions workflow builds and publishes multi-platform images to `ghcr.io/apized/auth-web` for configured branch and tag events. Release scripts use the `release` CLI and may require GitHub authentication. A release can create and push a version commit and tag before GitHub release publication completes; check both Git and GitHub release state before retrying a failed release.
 
 Generated API descriptors in `src/api/generated.ts` come from `contract/auth-openapi.json`, a committed snapshot of the OpenAPI document the auth server serves, using `@apized/codegen@0.1.12`. Regeneration is offline and deterministic:
 
-- `npm run codegen:snapshot` re-reads the served document (following the target's Swagger UI bootstrap) into `contract/auth-openapi.json`. Override the target with `APIZED_CONTRACT_URL`; the default is the staging deployment, which tracks the newest contract.
-- `npm run codegen` regenerates `src/api/generated.ts` from that snapshot.
-- `npm run codegen:check` fails when the committed descriptors do not match the snapshot. CI runs it as a release gate, so drift cannot ship.
-- `npm run codegen:drift` compares the committed descriptors against the live server. The scheduled `Contract drift` workflow runs it and reports, but nothing depends on it: a server deploy must never block a web release.
+- `bun run codegen:snapshot` re-reads the served document (following the target's Swagger UI bootstrap) into `contract/auth-openapi.json`. Override the target with `APIZED_CONTRACT_URL`; the default is the staging deployment, which tracks the newest contract.
+- `bun run codegen` regenerates `src/api/generated.ts` from that snapshot.
+- `bun run codegen:check` fails when the committed descriptors do not match the snapshot. CI runs it as a release gate, so drift cannot ship.
+- `bun run codegen:drift` compares the committed descriptors against the live server. The scheduled `Contract drift` workflow runs it and reports, but nothing depends on it: a server deploy must never block a web release.
 
 The snapshot is generated from the newest contract, which the server does not always match: production and coimbra run auth-server 1.1.3 while the snapshot describes 1.1.13. That skew is deliberate, because the alternative is describing a server nobody intends to keep. What it means in practice:
 
@@ -93,7 +97,8 @@ Read the generator's stderr notes before committing a regenerated file. They rep
 - `src/components/` and `src/atoms/` — reusable UI and feature components.
 - `src/api/` — auth server clients, models, hooks, and WebAuthn helpers.
 - `src/context/` — signed-in user and permission context.
-- `public/` — HTML entry point, runtime configuration, and static assets.
+- `index.html` and `vite.config.mts` — the Vite entry point and build configuration.
+- `public/` — runtime configuration and static assets copied to the build root.
 - `.github/workflows/` — container build and publishing workflow.
 
 ## Contributing

@@ -1,12 +1,13 @@
 import React from 'react';
+import type { Mock } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import ApiKeyManager from './ApiKeyManager';
 import { listApiKeys } from '../api/ApiKeys';
 
-jest.mock('../api/ApiKeys', () => ({ listApiKeys: jest.fn(), createApiKey: jest.fn(), revokeApiKey: jest.fn() }));
-jest.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar: mockEnqueueSnackbar }) }));
-const mockEnqueueSnackbar = jest.fn();
-const mockListApiKeys = listApiKeys as jest.Mock;
+vi.mock('../api/ApiKeys', () => ({ listApiKeys: vi.fn(), createApiKey: vi.fn(), revokeApiKey: vi.fn() }));
+vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar: mockEnqueueSnackbar }) }));
+const mockEnqueueSnackbar = vi.fn();
+const mockListApiKeys = listApiKeys as Mock;
 
 test('loads the selected user’s keys and reloads when the selected user changes', async () => {
   mockListApiKeys.mockImplementation(async (userId: string) => ({ content: [{ id: userId, name: `${userId} key` }] }));

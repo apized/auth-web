@@ -3,6 +3,7 @@ import path from 'path';
 import zlib from 'zlib';
 
 const publicDir = path.join(__dirname, '..', 'public');
+const rootDir = path.join(__dirname, '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(publicDir, 'manifest.json'), 'utf8')) as {
   name: string;
   short_name: string;
@@ -48,7 +49,7 @@ test('every declared icon is a real png of the size it claims', () => {
 });
 
 test('index.html links the manifest and declares the theme colour', () => {
-  const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   expect(html).toContain('rel="manifest"');
   expect(html).toContain('manifest.json');
   expect(html).toContain('name="theme-color"');

@@ -1,10 +1,10 @@
-import { listApiKeys, createApiKey } from './ApiKeys';
+import { listApiKeys, createApiKey, revokeApiKey } from './ApiKeys';
 
-jest.mock('./Api', () => ({ serviceRegistry: { auth: 'https://auth.example' } }));
+vi.mock('./Api', () => ({ observeProblem: vi.fn(), serviceRegistry: { auth: 'https://auth.example' } }));
 
 test('requests only keys owned by the selected user', async () => {
   const originalFetch = global.fetch;
-  const fetchMock = jest.fn().mockResolvedValue({ ok: true, text: async () => JSON.stringify({ content: [] }) });
+  const fetchMock = vi.fn().mockResolvedValue({ ok: true, text: async () => JSON.stringify({ content: [] }) });
   global.fetch = fetchMock;
   try {
     await listApiKeys('user-123');
@@ -18,7 +18,7 @@ test('requests only keys owned by the selected user', async () => {
 
 test('creates a key for the selected user using the administrative endpoint', async () => {
   const originalFetch = global.fetch;
-  const fetchMock = jest.fn().mockResolvedValue({ ok: true, text: async () => JSON.stringify({ id: 'key-1', name: 'work', key: 'secret' }) });
+  const fetchMock = vi.fn().mockResolvedValue({ ok: true, text: async () => JSON.stringify({ id: 'key-1', name: 'work', key: 'secret' }) });
   global.fetch = fetchMock;
   try {
     await createApiKey('work', 'user-123');

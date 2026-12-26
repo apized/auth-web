@@ -4,7 +4,7 @@ name: Contract drift
 # never block a web release - a release gate that talks to a live host couples the two repos.
 #
 # A failure here means the SNAPSHOT IS BEHIND THE SERVER, not that the build is broken. The fix
-# is two commands: `npm run codegen:snapshot` then `npm run codegen`, committed together. The
+# is two commands: `bun run codegen:snapshot` then `bun run codegen`, committed together. The
 # release gate (cicd.yml) compares against the snapshot and stays green throughout.
 on:
   schedule:
@@ -16,17 +16,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: '20'
-          cache: npm
-      - run: npm ci
+          bun-version: 1.x
+      - run: bun install --frozen-lockfile
 
       - name: Regenerate the snapshot from the running server
-        run: npm run codegen:snapshot
+        run: bun run codegen:snapshot
 
       - name: Regenerate descriptors from the fresh snapshot
-        run: npm run codegen
+        run: bun run codegen
 
       - name: Report drift
         run: |

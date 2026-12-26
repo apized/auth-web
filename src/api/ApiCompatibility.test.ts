@@ -1,17 +1,21 @@
+import type { Mock } from 'vitest';
+import apiFor, { Service } from './Api';
 import { Operation, SortDirection } from './Search';
-jest.mock('../lib/bus/EventBus', () => ({ EventBus: jest.fn().mockImplementation(() => ({ dispatch: jest.fn() })) }));
-window._env_ = { AUTH_SERVER_URL: 'https://auth.example' };
-const { default: apiFor, Service } = require('./Api');
+
+// The runtime configuration has to exist before ./Api resolves its auth server address.
+vi.hoisted(() => { window._env_ = { AUTH_SERVER_URL: 'https://auth.example' }; });
+// A class mock: the app constructs the bus with `new`.
+vi.mock('../lib/bus/EventBus', () => ({ EventBus: class { dispatch = vi.fn(); } }));
 
 const role = { service: Service.Auth, path: '/roles' };
 const tokens = { service: Service.Auth, path: '/tokens' };
 const jsonResponse = (body: unknown, status = 200) => ({ ok: status < 400, status, text: async () => JSON.stringify(body), json: async () => body });
 
-beforeEach(() => { global.fetch = jest.fn().mockResolvedValue(jsonResponse({ content: [], total: 0, totalPages: 0 })); });
+beforeEach(() => { global.fetch = vi.fn().mockResolvedValue(jsonResponse({ content: [], total: 0, totalPages: 0 })); });
 
 test('shared list maps query parameters, headers, credentials and defaults', async () => {
   await apiFor(role, { token: 'test-token' }).list({ search: [{ field: 'name', op: Operation.Like, value: 'Admin' }], sort: [{ field: 'name', direction: SortDirection.Asc }] });
-  const [url, options] = (global.fetch as jest.Mock).mock.calls[0];
+  const [url, options] = (global.fetch as Mock).mock.calls[0];
   const parsed = new URL(String(url));
   expect(parsed.pathname).toBe('/roles');
   expect(parsed.searchParams.get('pageSize')).toBe('10');
@@ -27,7 +31,7 @@ test('shared CRUD preserves methods and resource scope', async () => {
   await api.create({ obj: { id: 'new' } });
   await api.update({ id: 'one', obj: { id: 'one' } });
   await api.remove({ id: 'one' });
-  const calls = (global.fetch as jest.Mock).mock.calls;
+  const calls = (global.fetch as Mock).mock.calls;
   expect(calls.map(call => call[1].method)).toEqual(['GET', 'POST', 'PUT', 'DELETE']);
   expect(String(calls[0][0])).toContain('/audit/Role/abc/one');
   expect(calls[1][1].body).toBe('{"id":"new"}');
@@ -35,8 +39,8 @@ test('shared CRUD preserves methods and resource scope', async () => {
 
 test('client errors preserve original error and callback', async () => {
   const body = { errors: [{ message: 'Not allowed' }] };
-  global.fetch = jest.fn().mockResolvedValue(jsonResponse(body, 403));
-  const onError = jest.fn();
+  global.fetch = vi.fn().mockResolvedValue(jsonResponse(body, 403));
+  const onError = vi.fn();
   await expect(apiFor(role).get({ id: 'one', onError })).rejects.toMatchObject({ status: 403, body });
   expect(onError).toHaveBeenCalledWith('Not allowed');
 });
@@ -45,7 +49,7 @@ test('nested searches retain legacy transport while id-less token operations use
   await apiFor(role).list({ search: [{ field: 'roles.id', op: Operation.Equals, value: 'one' }] });
   await apiFor(tokens).get({ fields: ['name', 'roles.permissions'] });
   await apiFor(tokens).remove({ id: '' });
-  const calls = (global.fetch as jest.Mock).mock.calls;
+  const calls = (global.fetch as Mock).mock.calls;
   expect(String(calls[0][0])).toContain('search=roles.id=one');
   expect(new URL(String(calls[1][0])).searchParams.get('fields')).toBe('name,roles.permissions');
   expect(calls[1][1].credentials).toBe('include');

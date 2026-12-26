@@ -5,18 +5,18 @@ import UserPage from './UserPage';
 let mockViewedUserId = 'other-user';
 let mockCurrentUserId = 'admin';
 
-jest.mock('react-router-dom', () => ({ useNavigate: () => jest.fn(), useParams: () => ({ id: mockViewedUserId }) }));
-jest.mock('../api/ApiHooks', () => ({
+vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn(), useParams: () => ({ id: mockViewedUserId }) }));
+vi.mock('../api/ApiHooks', () => ({
   useApiGet: () => ({ data: { id: mockViewedUserId, username: mockViewedUserId }, loading: false }),
   useApiList: () => ({ data: { content: [] }, loading: false }),
 }));
-jest.mock('../api/Api', () => ({ __esModule: true, default: () => ({}), Service: { Auth: 'auth' }, serviceRegistry: {} }));
-jest.mock('../context/UserContext', () => ({ useAuthContext: () => ({ id: mockCurrentUserId, isAllowed: () => true }) }));
-jest.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar: jest.fn() }) }));
-jest.mock('../components/ApiKeyManager', () => ({ userId, canCreate }: { userId: string; canCreate: boolean }) => <div>API key manager for {userId}, create: {String(canCreate)}</div>);
-jest.mock('../components/PasskeyManager', () => () => null);
-jest.mock('../components/UserForm', () => () => null);
-jest.mock('../components/audit/ApizedAudit', () => () => null);
+vi.mock('../api/Api', () => ({ __esModule: true, default: () => ({}), Service: { Auth: 'auth' }, serviceRegistry: {} }));
+vi.mock('../context/UserContext', () => ({ useAuthContext: () => ({ id: mockCurrentUserId, isAllowed: () => true }) }));
+vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar: vi.fn() }) }));
+vi.mock('../components/ApiKeyManager', () => ({ default: ({ userId, canCreate }: { userId: string; canCreate: boolean }) => <div>API key manager for {userId}, create: {String(canCreate)}</div> }));
+vi.mock('../components/PasskeyManager', () => ({ default: () => null }));
+vi.mock('../components/UserForm', () => ({ default: () => null }));
+vi.mock('../components/audit/ApizedAudit', () => ({ default: () => null }));
 
 test('shows an administrator the selected user’s API key manager with create access', () => {
   mockViewedUserId = 'other-user';

@@ -1,13 +1,11 @@
-FROM node:alpine AS builder
-ENV NODE_ENV=production
+FROM oven/bun:1 AS builder
 WORKDIR /app
-COPY package.json .
-COPY package-lock.json .
-COPY tsconfig.json .
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
+COPY tsconfig.json vite.config.mts index.html ./
 COPY src ./src
 COPY public ./public
-RUN npm install
-RUN npm run build
+RUN bun run build
 
 FROM nginx
 COPY --from=builder /app/build /usr/share/nginx/html

@@ -1,4 +1,4 @@
-import { __test__, authenticateWithPasskey } from './Passkeys';
+import { __test__, authenticateWithPasskey, registerPasskey } from './Passkeys';
 
 test('base64url values round-trip to and from WebAuthn bytes', () => {
   const bytes = new Uint8Array([ 0, 1, 2, 250, 251, 252 ]);
@@ -21,7 +21,7 @@ test('decodes WebAuthn options only for binary challenge and credential IDs', ()
 });
 
 test('requests a discoverable authentication challenge with an empty JSON body', async () => {
-  const fetchMock = jest.fn().mockResolvedValue({
+  const fetchMock = vi.fn().mockResolvedValue({
     ok: false,
     status: 400,
     text: async () => JSON.stringify({ message: 'test challenge rejected' }),
@@ -39,6 +39,46 @@ test('requests a discoverable authentication challenge with an empty JSON body',
         method: 'POST',
       }),
     );
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test('reports the server error when the registration challenge has no WebAuthn options', async () => {
+  const fetchMock = vi.fn().mockResolvedValue({
+    ok: true,
+    status: 200,
+    text: async () => JSON.stringify({ challengeId: '2252b82c-330c-423a-9612-668397c88076', options: {} }),
+  });
+  const create = vi.fn();
+  Object.defineProperty(navigator, 'credentials', { value: { create, get: vi.fn() }, configurable: true });
+  const originalFetch = global.fetch;
+  global.fetch = fetchMock;
+  try {
+    await expect(registerPasskey()).rejects.toThrow(
+      'incomplete passkey registration challenge (missing: challenge, rp, user, pubKeyCredParams)',
+    );
+    expect(create).not.toHaveBeenCalled();
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test('reports the server error when the authentication challenge has no challenge value', async () => {
+  const fetchMock = vi.fn().mockResolvedValue({
+    ok: true,
+    status: 200,
+    text: async () => JSON.stringify({ challengeId: 'abc', options: {} }),
+  });
+  const get = vi.fn();
+  Object.defineProperty(navigator, 'credentials', { value: { create: vi.fn(), get }, configurable: true });
+  const originalFetch = global.fetch;
+  global.fetch = fetchMock;
+  try {
+    await expect(authenticateWithPasskey()).rejects.toThrow(
+      'incomplete passkey authentication challenge (missing: challenge)',
+    );
+    expect(get).not.toHaveBeenCalled();
   } finally {
     global.fetch = originalFetch;
   }

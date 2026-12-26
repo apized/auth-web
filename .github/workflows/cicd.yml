@@ -20,17 +20,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: '20'
-          cache: npm
-      - run: npm ci
-      - run: npx tsc --noEmit
-      - run: CI=true npm test -- --watch=false --runInBand
+          bun-version: 1.x
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run test:ci
       # Compares the committed descriptors against the pinned contract snapshot in contract/,
       # so this release gate stays offline and deterministic. Comparing against a live server
       # belongs in contract-drift.yml, which is scheduled and non-blocking.
-      - run: npm run codegen:check
+      - run: bun run codegen:check
 
   build:
     needs:
